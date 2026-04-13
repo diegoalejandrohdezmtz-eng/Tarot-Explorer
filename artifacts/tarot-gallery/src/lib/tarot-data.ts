@@ -108,8 +108,14 @@ const arcanosMenores: TarotCard[] = palosMenores.flatMap((palo) =>
     nombre: `${rango.nombre} de ${palo}`,
     palo,
     significado_general: `${rango.nombre} de ${palo}: ${rango.tema} dentro de ${significadosPorPalo[palo]}.`,
-    palabras_clave: [rango.clave, ...palabrasPorPalo[palo].slice(0, 2)],
-    imagen: wikiImage(`${imagenPorPalo[palo]}${String(index + 1).padStart(2, '0')}.jpg`),
+    palabras_clave:
+      palo === 'Bastos' && rango.nombre === 'Nueve'
+        ? ['Resiliencia', 'Persistencia', 'Defensa']
+        : [rango.clave, ...palabrasPorPalo[palo].slice(0, 2)],
+    imagen:
+      palo === 'Bastos' && rango.nombre === 'Nueve'
+        ? 'https://wikimedia.org'
+        : wikiImage(`${imagenPorPalo[palo]}${String(index + 1).padStart(2, '0')}.jpg`),
   })),
 );
 
