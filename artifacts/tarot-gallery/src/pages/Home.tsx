@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { tarotData, TarotCard } from '@/lib/tarot-data';
+import { placeholderTarotImage, tarotData } from '@/lib/tarot-data';
 
 export default function Home() {
   const [activeFilter, setActiveFilter] = useState<string>('Todos');
@@ -46,14 +46,16 @@ export default function Home() {
             <div className="absolute inset-0 bg-gradient-to-b from-transparent to-black/60 opacity-0 group-hover:opacity-100 transition-opacity duration-300 z-10"></div>
             
             <div className="w-full h-full border border-primary/20 rounded flex items-center justify-center p-4 relative z-0 transition-transform duration-500 group-hover:scale-105">
-              <div className="w-[80%] h-[80%] border border-primary/10 rounded-sm flex flex-col items-center justify-center text-center px-4">
-                <span className="text-[10px] uppercase tracking-[0.32em] text-primary/45 mb-3">
-                  {card.palo}
-                </span>
-                <h3 className="font-serif text-xl text-primary/85 leading-tight">
-                  {card.nombre}
-                </h3>
-              </div>
+              <img
+                src={card.imagen}
+                alt={`${card.nombre} — ${card.palo}`}
+                loading="lazy"
+                className="h-full w-full rounded-sm object-contain shadow-[0_18px_45px_rgba(0,0,0,0.45)]"
+                onError={(event) => {
+                  event.currentTarget.onerror = null;
+                  event.currentTarget.src = placeholderTarotImage;
+                }}
+              />
             </div>
             
             <div className="absolute inset-0 z-20 p-6 flex flex-col justify-end opacity-0 group-hover:opacity-100 transition-all duration-300 translate-y-4 group-hover:translate-y-0">
