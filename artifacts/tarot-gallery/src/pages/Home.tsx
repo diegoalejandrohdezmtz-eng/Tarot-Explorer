@@ -65,7 +65,7 @@ export default function Home() {
                 {card.significado_general}
               </p>
               <div className="flex flex-wrap gap-2">
-                {card.palabras_clave.slice(0, 2).map((palabra, i) => (
+                {card.palabras_clave.slice(0, 3).map((palabra, i) => (
                   <span key={i} className="text-[10px] uppercase tracking-wider bg-primary/20 text-primary px-2 py-1 rounded">
                     {palabra}
                   </span>

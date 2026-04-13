@@ -76,6 +76,13 @@ const palabrasPorPalo: Record<Exclude<TarotSuit, 'Arcanos Mayores'>, string[]> =
   Oros: ['materia', 'valor', 'estabilidad'],
 };
 
+const imagenPorPalo: Record<Exclude<TarotSuit, 'Arcanos Mayores'>, string> = {
+  Bastos: 'Wands',
+  Copas: 'Cups',
+  Espadas: 'Swords',
+  Oros: 'Pents',
+};
+
 const rangosMenores = [
   { nombre: 'As', tema: 'semilla pura del palo, oportunidad inicial y potencial que comienza a despertar', clave: 'inicio' },
   { nombre: 'Dos', tema: 'dualidad, elección, equilibrio inicial y relación entre fuerzas complementarias', clave: 'dualidad' },
@@ -87,7 +94,7 @@ const rangosMenores = [
   { nombre: 'Ocho', tema: 'movimiento, práctica, avance sostenido y concentración de energía', clave: 'avance' },
   { nombre: 'Nueve', tema: 'maduración, culminación interna y evaluación de lo recorrido', clave: 'madurez' },
   { nombre: 'Diez', tema: 'culminación del ciclo, carga completa y transición hacia otra etapa', clave: 'culminación' },
-  { nombre: 'Paje', tema: 'curiosidad, aprendizaje, mensaje fresco y comienzo de una relación con el palo', clave: 'aprendizaje' },
+  { nombre: 'Sota', tema: 'curiosidad, aprendizaje, mensaje fresco y comienzo de una relación con el palo', clave: 'aprendizaje' },
   { nombre: 'Caballero', tema: 'movimiento activo, búsqueda intensa y expresión dinámica del palo', clave: 'movimiento' },
   { nombre: 'Reina', tema: 'dominio receptivo, sabiduría íntima y cuidado maduro de la energía del palo', clave: 'receptividad' },
   { nombre: 'Rey', tema: 'dominio consciente, liderazgo y expresión estable de la autoridad del palo', clave: 'maestría' },
@@ -102,7 +109,7 @@ const arcanosMenores: TarotCard[] = palosMenores.flatMap((palo) =>
     palo,
     significado_general: `${rango.nombre} de ${palo}: ${rango.tema} dentro de ${significadosPorPalo[palo]}.`,
     palabras_clave: [rango.clave, ...palabrasPorPalo[palo].slice(0, 2)],
-    imagen: placeholderTarotImage,
+    imagen: wikiImage(`${imagenPorPalo[palo]}${String(index + 1).padStart(2, '0')}.jpg`),
   })),
 );
 
