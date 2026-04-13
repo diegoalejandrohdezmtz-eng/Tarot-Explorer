@@ -4,6 +4,8 @@
 
 pnpm workspace monorepo using TypeScript. Each package manages its own dependencies.
 
+Current primary app: **Galería de Tarot** (`artifacts/tarot-gallery`), a React + Vite single-page application at `/` with a Spanish Tarot card gallery, filters by Arcana/suit, and a midnight-blue/gold visual theme.
+
 ## Stack
 
 - **Monorepo tool**: pnpm workspaces
@@ -15,6 +17,7 @@ pnpm workspace monorepo using TypeScript. Each package manages its own dependenc
 - **Validation**: Zod (`zod/v4`), `drizzle-zod`
 - **API codegen**: Orval (from OpenAPI spec)
 - **Build**: esbuild (CJS bundle)
+- **Frontend app**: React + Vite + Tailwind CSS (`artifacts/tarot-gallery`)
 
 ## Key Commands
 
