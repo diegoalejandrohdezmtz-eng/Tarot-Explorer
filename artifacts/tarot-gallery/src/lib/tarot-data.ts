@@ -114,7 +114,7 @@ const arcanosMenores: TarotCard[] = palosMenores.flatMap((palo) =>
         : [rango.clave, ...palabrasPorPalo[palo].slice(0, 2)],
     imagen:
       palo === 'Bastos' && rango.nombre === 'Nueve'
-        ? 'https://wikimedia.org'
+        ? wikiImage('RWS1909_-_Wands_09.jpeg')
         : wikiImage(`${imagenPorPalo[palo]}${String(index + 1).padStart(2, '0')}.jpg`),
   })),
 );
