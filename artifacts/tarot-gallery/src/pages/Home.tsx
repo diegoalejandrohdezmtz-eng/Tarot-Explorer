@@ -3,7 +3,7 @@ import { AnimatePresence, motion } from 'framer-motion';
 import { Activity, Coins, Compass, Heart, HelpCircle, Layers3, Sparkles, X } from 'lucide-react';
 import { placeholderTarotImage, tarotData, type TarotCard } from '@/lib/tarot-data';
 
-type AppSection = 'galeria' | 'consultas';
+type AppSection = 'diccionario' | 'consultas';
 type ReadingMethod = 'three' | 'celtic' | 'yesno';
 type ThreeFocus = 'pastPresentFuture' | 'situationObstacleAdvice' | 'mindBodySpirit';
 
@@ -20,6 +20,12 @@ const detailForCard = (card: TarotCard) => ({
   salud: `Para el bienestar, señala la importancia de equilibrar energía y descanso, atendiendo las señales del cuerpo con ${card.palabras_clave[2].toLowerCase()}.`,
   consejo: `Consejo del día: deja que la energía de ${card.nombre} te guíe con calma; elige una acción concreta y sostenida en lugar de forzar el resultado.`,
 });
+
+const getDailyCard = () => {
+  const dayKey = new Date().toISOString().slice(0, 10);
+  const hash = dayKey.split('').reduce((total, character) => total * 31 + character.charCodeAt(0), 7);
+  return tarotData[Math.abs(hash) % tarotData.length];
+};
 
 const modalSections = [
   { key: 'significado', title: 'Significado General', icon: Sparkles },
@@ -111,6 +117,57 @@ const buildGuideText = (position: ReadingPosition | undefined, card: TarotCard |
 
   return `En la posición de ${position.label.toUpperCase()}, la carta ${card.nombre} indica que ${position.meaning}. Su mensaje central habla de ${card.significado_general.toLowerCase()}`;
 };
+
+function DailyCardWidget({ onOpenCard }: { onOpenCard: (card: TarotCard) => void }) {
+  const dailyCard = useMemo(() => getDailyCard(), []);
+  const details = detailForCard(dailyCard);
+
+  return (
+    <section className="mx-auto mb-14 max-w-6xl overflow-hidden rounded-[1.75rem] border border-primary/25 bg-[#070d1a]/78 shadow-[0_26px_100px_rgba(0,0,0,0.32)] backdrop-blur-xl">
+      <div className="grid gap-6 p-5 md:grid-cols-[0.75fr_1.25fr] md:p-8 lg:gap-10">
+        <button
+          type="button"
+          onClick={() => onOpenCard(dailyCard)}
+          className="group relative mx-auto flex w-full max-w-[260px] items-center justify-center rounded-2xl border border-primary/30 bg-black/25 p-4 shadow-[0_0_38px_rgba(212,175,55,0.18)] transition-all duration-300 hover:border-primary hover:shadow-[0_0_58px_rgba(212,175,55,0.32)] md:max-w-none"
+          aria-label={`Abrir carta del día: ${dailyCard.nombre}`}
+        >
+          <div className="absolute inset-3 rounded-xl bg-primary/10 blur-2xl transition-opacity duration-300 group-hover:opacity-80" />
+          <img
+            src={dailyCard.imagen}
+            alt={`${dailyCard.nombre} — ${dailyCard.palo}`}
+            loading="lazy"
+            className="relative z-10 max-h-[380px] w-full rounded-lg object-contain shadow-[0_22px_60px_rgba(0,0,0,0.58)]"
+            onError={(event) => {
+              event.currentTarget.onerror = null;
+              event.currentTarget.src = placeholderTarotImage;
+            }}
+          />
+        </button>
+
+        <div className="flex flex-col justify-center">
+          <span className="mb-3 text-xs uppercase tracking-[0.36em] text-primary/55">Tu Guía para Hoy</span>
+          <h2 className="font-serif text-4xl text-primary md:text-5xl">{dailyCard.nombre}</h2>
+          <p className="mt-2 text-sm uppercase tracking-[0.26em] text-primary/45">{dailyCard.palo}</p>
+
+          <div className="mt-6 grid gap-4">
+            <div className="rounded-xl border border-primary/15 bg-[#0c1325]/78 p-5">
+              <h3 className="font-serif text-xl text-primary">Interpretación del día</h3>
+              <p className="mt-2 text-sm leading-7 text-primary/78 md:text-base">
+                Hoy, {dailyCard.nombre} marca una energía de {dailyCard.palabras_clave.join(', ').toLowerCase()}. {dailyCard.significado_general}
+              </p>
+            </div>
+            <div className="rounded-xl border border-primary/15 bg-primary/10 p-5">
+              <h3 className="font-serif text-xl text-primary">Consejo espiritual</h3>
+              <p className="mt-2 text-sm leading-7 text-primary/78 md:text-base">
+                {details.consejo} Respira antes de decidir y permite que esta carta ordene tu intuición durante las próximas horas.
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+}
 
 function ReadingCardSlot({
   position,
@@ -314,7 +371,7 @@ function ConsultasSection() {
 }
 
 export default function Home() {
-  const [activeSection, setActiveSection] = useState<AppSection>('galeria');
+  const [activeSection, setActiveSection] = useState<AppSection>('diccionario');
   const [activeFilter, setActiveFilter] = useState<string>('Todos');
   const [selectedCard, setSelectedCard] = useState<TarotCard | null>(null);
   const filters = ['Todos', 'Arcanos Mayores', 'Bastos', 'Copas', 'Espadas', 'Oros'];
@@ -327,38 +384,56 @@ export default function Home() {
   const selectedDetails = selectedCard ? detailForCard(selectedCard) : null;
 
   return (
-    <div className="min-h-screen py-16 px-6 md:px-12 lg:px-24">
-      <header className="max-w-4xl mx-auto text-center mb-10">
-        <h1 className="text-5xl md:text-7xl font-serif mb-6 tracking-wider text-primary">
-          Archivo del Tarot
-        </h1>
-        <p className="text-lg text-muted-foreground font-light max-w-2xl mx-auto leading-relaxed">
-          Un compendio místico de sabiduría antigua. Explora los arcanos y descubre los mensajes que aguardan en la oscuridad.
-        </p>
-      </header>
-
-      <div className="mb-14 flex justify-center">
-        <div className="rounded-full border border-primary/25 bg-card/70 p-1 shadow-[0_12px_45px_rgba(0,0,0,0.25)]">
-          {(['galeria', 'consultas'] as AppSection[]).map((section) => (
+    <div className="min-h-screen px-4 pb-16 pt-28 text-primary sm:px-6 md:px-12 lg:px-24">
+      <nav className="fixed left-0 right-0 top-0 z-40 border-b border-primary/15 bg-[#050a14]/70 px-4 py-3 shadow-[0_16px_55px_rgba(0,0,0,0.34)] backdrop-blur-xl sm:px-6">
+        <div className="mx-auto flex max-w-7xl flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+          <button
+            type="button"
+            onClick={() => setActiveSection('diccionario')}
+            className="text-left font-serif text-2xl tracking-[0.12em] text-primary sm:text-3xl"
+          >
+            Archivo del Tarot
+          </button>
+          <div className="grid grid-cols-2 rounded-full border border-primary/25 bg-[#091020]/72 p-1 shadow-[inset_0_1px_0_rgba(255,255,255,0.05)] sm:min-w-[340px]">
+            {(['diccionario', 'consultas'] as AppSection[]).map((section) => (
             <button
               key={section}
               type="button"
               onClick={() => setActiveSection(section)}
-              className={`rounded-full px-6 py-3 text-sm uppercase tracking-[0.22em] transition-all duration-300 ${
+              className={`rounded-full px-4 py-2.5 text-xs uppercase tracking-[0.22em] transition-all duration-300 sm:px-6 sm:text-sm ${
                 activeSection === section
                   ? 'bg-primary text-primary-foreground shadow-[0_0_18px_rgba(212,175,55,0.34)]'
                   : 'text-primary/65 hover:text-primary'
               }`}
             >
-              {section === 'galeria' ? 'Galería' : 'Consultas'}
+              {section === 'diccionario' ? 'Diccionario' : 'Consultas'}
             </button>
           ))}
+          </div>
         </div>
-      </div>
+      </nav>
 
-      {activeSection === 'galeria' ? (
-        <>
-          <div className="flex flex-wrap justify-center gap-4 mb-16">
+      <header className="mx-auto mb-10 max-w-4xl text-center md:mb-14">
+        <h1 className="mb-6 font-serif text-5xl tracking-wider text-primary md:text-7xl">
+          Archivo del Tarot
+        </h1>
+        <p className="mx-auto max-w-2xl text-base font-light leading-relaxed text-primary/60 md:text-lg">
+          Un compendio místico de sabiduría antigua. Explora los arcanos, consulta tiradas y recibe una guía diaria bajo la luz dorada del mazo.
+        </p>
+      </header>
+
+      <AnimatePresence mode="wait">
+        {activeSection === 'diccionario' ? (
+          <motion.section
+            key="diccionario"
+            initial={{ opacity: 0, y: 14 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -10 }}
+            transition={{ duration: 0.28, ease: 'easeOut' }}
+          >
+            <DailyCardWidget onOpenCard={setSelectedCard} />
+
+            <div className="mb-12 flex flex-wrap justify-center gap-3 md:mb-16 md:gap-4">
             {filters.map(filter => (
               <button
                 key={filter}
@@ -373,15 +448,15 @@ export default function Home() {
                 {filter}
               </button>
             ))}
-          </div>
+            </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-8">
+            <div className="grid grid-cols-2 gap-4 sm:grid-cols-2 md:grid-cols-3 md:gap-8 lg:grid-cols-4 xl:grid-cols-5">
             {filteredCards.map(card => (
               <button
                 type="button"
                 key={card.id} 
                 onClick={() => setSelectedCard(card)}
-                className="group relative flex flex-col items-center bg-card border border-card-border p-6 rounded-lg gold-glow cursor-pointer aspect-[2/3] overflow-hidden"
+                className="group relative flex flex-col items-center bg-card border border-card-border p-3 sm:p-6 rounded-lg gold-glow cursor-pointer aspect-[2/3] overflow-hidden"
               >
                 <div className="absolute inset-0 bg-gradient-to-b from-transparent to-black/60 opacity-0 group-hover:opacity-100 transition-opacity duration-300 z-10"></div>
                 
@@ -414,11 +489,20 @@ export default function Home() {
                 </div>
               </button>
             ))}
-          </div>
-        </>
-      ) : (
-        <ConsultasSection />
-      )}
+            </div>
+          </motion.section>
+        ) : (
+          <motion.section
+            key="consultas"
+            initial={{ opacity: 0, y: 14 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -10 }}
+            transition={{ duration: 0.28, ease: 'easeOut' }}
+          >
+            <ConsultasSection />
+          </motion.section>
+        )}
+      </AnimatePresence>
 
       <AnimatePresence>
         {selectedCard && selectedDetails && (
